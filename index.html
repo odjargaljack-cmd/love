@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="mn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сарнайн баглаа</title>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#000;--panel:#17181c;--ink:#e8e8ea;--dim:#666a73;--kw:#d9a25f}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{display:flex;flex-direction:column;align-items:center;font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--ink)}
+canvas{flex:1;min-height:0;width:100%;max-width:600px}
+.ed{width:calc(100% - 20px);max-width:580px;height:150px;background:var(--panel);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.bar{padding:6px 12px;border-bottom:1px solid #25262b;text-align:center;position:relative}
+.bar i{position:absolute;left:12px;top:11px;width:10px;height:10px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 #febc2e,32px 0 #28c840}
+pre{margin:8px 12px;font:inherit;white-space:pre-wrap}b{color:var(--kw);font-weight:400}
+.m{font-family:Georgia,serif;text-align:center;max-width:560px;padding:0 20px;animation:in 2s 3s both}h1.m{font-size:30px;font-weight:400;color:#ff6b78;margin:12px 0 0}p.m{font-size:16px;line-height:1.5;margin:0 0 12px}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.ed{flex:none}
+</style></head><body>
+<h1 class="m">Дэлгэрдалайд</h1>
+<canvas id="c"></canvas>
+<p class="m">Хамтдаа 3 жилийг өнгөрүүлсэн байна. Энэ хугацаанд муудаж сайндах үе байсныг хамтдаа даван туулжээ. Хайртай шүү ❤️</p>
+<div class="ed"><div class="bar"><i></i>rose_day.py</div><pre id="code"></pre></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),R=Math.random,TAU=6.283;
+const P=[],sprites={},CH='@#B8WM0o*+:';
+function sprite(col){const k=col+CH[R()*CH.length|0];if(!sprites[k]){const s=document.createElement('canvas');s.width=s.height=16;const g=s.getContext('2d');g.font='bold 15px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(k.slice(-1),8,8);sprites[k]=s}return sprites[k]}
+function add(px,py,pz,col,size,delay){P.push({x:px,y:py,z:pz,s:sprite(col),size,d:delay+R()*.8,sx:(R()-.5)*3,sy:(R()-.5)*3,sz:(R()-.5)*3})}
+const reds=['#e3163f','#c70d2c','#f0283a','#b80f45','#d91f24'];
+/* сарнайнууд: бөмбөгөр дээр жигд байрлуулна */
+const N=22;
+for(let i=0;i<N;i++){
+  const h=1-i/N*.72,a=i*2.39996,r=Math.sqrt(1-h*h);
+  const n=[Math.cos(a)*r,h,Math.sin(a)*r];
+  let u=[-Math.sin(a),0,Math.cos(a)];
+  const v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
+  const base=reds[i%reds.length];
+  for(let j=0;j<330;j++){
+    const q=j/330,th=q*TAU*4.5+R()*.5,rr=.03+q*.23+(R()-.5)*.015;
+    const lift=.12-q*q*.14,cu=Math.cos(th)*rr,cv=Math.sin(th)*rr;
+    const edge=(th/TAU*1.6)%1;
+    const col=edge<.22?'#ff6b78':edge>.75?'#7d0620':base;
+    const p=k=>n[k]*(.82+lift)+u[k]*cu+v[k]*cv;
+    add(p(0)*.95,-p(1)*.72+.02,p(2)*.95,col,.042,1.2+i*.04);
+  }
+}
+/* боодол, уяа, доод хэсэг */
+const silver=['#fffaf0','#d9d0c3','#a99f93','#efe6d8'];
+for(let i=0;i<3800;i++){
+  const t=R(),a=R()*TAU,w=.12+t*.9+Math.sin(a*7)*.04*t;
+  add(Math.cos(a)*w,.82-t*(.95+Math.sin(a*5)*.07),Math.sin(a)*w,silver[R()*4|0],.032,.2);
+}
+for(let i=0;i<900;i++){const t=R(),a=R()*TAU,w=.11+t*.22+Math.sin(a*9)*.03;add(Math.cos(a)*w,.86+t*.3,Math.sin(a)*w,silver[R()*4|0],.032,0)}
+for(let i=0;i<350;i++){const a=R()*TAU;add(Math.cos(a)*.15,.83+R()*.05,Math.sin(a)*.15,'#b08a55',.035,.4)}
+const stars=Array.from({length:260},()=>[R(),R(),R()**3*5+.6,R()*TAU]);
+let W,H,t0=performance.now();
+function size(){const d=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function glint(px,py,r,al){x.globalAlpha=al;x.fillStyle='#fff';x.fillRect(px-r,py-.5,r*2,1);x.fillRect(px-.5,py-r,1,r*2);x.fillRect(px-1,py-1,2,2)}
+const lines=['def bouquet(t):','    angle = turn(t)','    petals = unfold(t)','    roses = arrange(petals, angle, t)','    return starlight(roses, t)'];
+const src=lines.join('\n'),el=document.getElementById('code');
+function frame(now){
+  const t=(now-t0)/1000;
+  x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+  for(const s of stars)glint(s[0]*W,s[1]*H,s[2],.25+.6*Math.abs(Math.sin(t*1.3+s[3])));
+  const ang=Math.sin(t*.45)*.9,ca=Math.cos(ang),sa=Math.sin(ang),S=Math.min(W*.42,H*.45);
+  for(const p of P){
+    let k=Math.min(1,Math.max(0,(t-p.d)/2.2));k=1-(1-k)**3;
+    const px=p.sx+(p.x-p.sx)*k,py=p.sy+(p.y-p.sy)*k,pz=p.sz+(p.z-p.sz)*k;
+    const rx=px*ca+pz*sa,rz=pz*ca-px*sa,ry=py*.96+rz*.2,f=3.6/(3.6-rz);
+    p.X=W/2+rx*S*f;p.Y=H*.47+(ry-.06)*S*f;p.Z=rz;p.W=p.size*S*f*1.25;p.A=k*.75+.25;
+  }
+  P.sort((a,b)=>a.Z-b.Z);
+  for(const p of P){x.globalAlpha=p.A*Math.min(1,.72+p.Z*.35);x.drawImage(p.s,p.X-p.W/2,p.Y-p.W/2,p.W,p.W)}
+  x.globalCompositeOperation='lighter';
+  for(let i=0;i<28;i++){const p=P[(i*397+(t*1.5|0)*71)%P.length];glint(p.X,p.Y,3+i%6,Math.abs(Math.sin(t*3+i))*.8)}
+  x.globalCompositeOperation='source-over';
+  el.innerHTML=src.slice(0,Math.max(0,(t-.3)*16|0)).replace(/def|return/g,'<b>$&</b>')+'▏';
+  requestAnimationFrame(frame);
+}
+c.onclick=()=>{t0=performance.now();document.getAnimations().forEach(a=>{a.cancel();a.play()})};
+new ResizeObserver(size).observe(c);
+requestAnimationFrame(frame);
+</script></body></html>
